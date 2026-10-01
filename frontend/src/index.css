@@ -1,0 +1,19 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+.pantalla {
+  min-height: 100vh;
+  background-color: #cfefff; /* celeste claro */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+h1 {
+  color: #1a4a66;
+  font-family: system-ui, sans-serif;
+}
