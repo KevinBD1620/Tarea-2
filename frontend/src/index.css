@@ -5,15 +5,132 @@ body,
   height: 100%;
 }
 
-.pantalla {
-  min-height: 100vh;
+body {
+  font-family: system-ui, sans-serif;
+  color: #1a3344;
   background-color: #cfefff; /* celeste claro */
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 h1 {
   color: #1a4a66;
-  font-family: system-ui, sans-serif;
+  margin-top: 0;
+}
+
+.pantalla {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.tarjeta {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 32px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 4px 16px rgba(26, 74, 102, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tarjeta h1 {
+  margin-bottom: 0;
+  font-size: 1.6rem;
+}
+
+.subtitulo {
+  margin: 0 0 6px;
+  color: #4a6a80;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input {
+  padding: 8px 10px;
+  border: 1px solid #9cc4dc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: 2px solid #2a7fb0;
+  border-color: transparent;
+}
+
+button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #1a4a66;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #24607f;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secundario {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #ffe1e1;
+  color: #9b1c1c;
+  font-size: 0.9rem;
+}
+
+.pagina {
+  min-height: 100vh;
+}
+
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #1a4a66;
+  color: #ffffff;
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.barra-derecha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contenido {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px;
 }

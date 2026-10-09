@@ -85,8 +85,11 @@ Documentación que pide la tarea, no código.
 - [x] Tablas creadas (12 tablas, scripts `sql/01` a `05`)
 - [x] XML de catálogos y no catálogos recibido y analizado
 - [x] SPs de autenticación, beneficiarios, consulta de estados y carga XML
-- [ ] Backend conectado
-- [ ] Frontend (login, beneficiarios, estados de cuenta)
+- [x] Parte 1: login y logout (backend + frontend, registrados en bitácora)
+- [ ] Parte 2: consulta de los últimos 8 estados de cuenta
+- [ ] Parte 3: listado de beneficiarios y alerta de porcentajes
+- [ ] Parte 4: agregar, editar y eliminar beneficiarios
+- [ ] Parte 5: pulido final, manejo de errores y documentación
 
 ### Procedimientos almacenados disponibles
 
