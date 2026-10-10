@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import auth
+from app.routers import auth, cuentas
 
 app = FastAPI(title="TP2 - Cuenta de Ahorros")
 
@@ -15,6 +15,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(cuentas.router)
 
 
 @app.get("/api/salud")

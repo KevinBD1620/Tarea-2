@@ -1,44 +1,60 @@
-import { useState } from "react";
-import { logout, type Usuario } from "../api";
+import { useEffect, useState } from "react";
+import { ErrorSesion, listarCuentas, type Cuenta, type Usuario } from "../api";
+import { formatearFecha, formatearMonto } from "../formato";
 
 type Props = {
   usuario: Usuario;
-  alSalir: () => void;
+  alVerEstados: (cuenta: Cuenta) => void;
+  alExpirarSesion: () => void;
 };
 
-function Inicio({ usuario, alSalir }: Props) {
-  const [saliendo, setSaliendo] = useState(false);
+// Dashboard: muestra las cuentas que el usuario puede ver.
+function Inicio({ usuario, alVerEstados, alExpirarSesion }: Props) {
+  const [cuentas, setCuentas] = useState<Cuenta[] | null>(null);
+  const [error, setError] = useState("");
 
-  async function salir() {
-    setSaliendo(true);
-    try {
-      await logout();
-    } catch {
-      // Aunque falle el registro en bitácora, la sesión local se cierra.
-    }
-    alSalir();
-  }
+  useEffect(() => {
+    listarCuentas()
+      .then(setCuentas)
+      .catch((e) => {
+        if (e instanceof ErrorSesion) alExpirarSesion();
+        else setError(e instanceof Error ? e.message : "No se pudieron cargar las cuentas.");
+      });
+  }, [alExpirarSesion]);
 
   return (
-    <div className="pagina">
-      <header className="barra">
-        <span className="marca">Cuenta de Ahorros</span>
-        <div className="barra-derecha">
-          <span>
-            {usuario.nombreUsuario}
-            {usuario.esAdministrador && " (administrador)"}
-          </span>
-          <button className="secundario" onClick={salir} disabled={saliendo}>
-            {saliendo ? "Saliendo..." : "Cerrar sesión"}
-          </button>
-        </div>
-      </header>
+    <>
+      <h1>Bienvenido, {usuario.nombreUsuario}</h1>
+      <p className="subtitulo">Seleccione una cuenta para ver su información.</p>
 
-      <main className="contenido">
-        <h1>Bienvenido, {usuario.nombreUsuario}</h1>
-        <p>Desde aquí podrá consultar sus estados de cuenta y editar sus beneficiarios.</p>
-      </main>
-    </div>
+      {error && <p className="error">{error}</p>}
+      {!error && cuentas === null && <p>Cargando cuentas...</p>}
+      {cuentas?.length === 0 && <p>No tiene cuentas asociadas a su usuario.</p>}
+
+      <div className="cuentas">
+        {cuentas?.map((cuenta) => (
+          <article className="fila-cuenta" key={cuenta.numeroCuenta}>
+            <div className="fila-cuenta-principal">
+              <div className="fila-cuenta-titulo">
+                <span className="numero-cuenta">Cuenta {cuenta.numeroCuenta}</span>
+                <span className="etiqueta">{cuenta.tipoCuenta}</span>
+              </div>
+              <span className="fila-cuenta-detalle">
+                {cuenta.nombreDueno} · {cuenta.moneda} · Apertura{" "}
+                {formatearFecha(cuenta.fechaCreacion)}
+              </span>
+            </div>
+
+            <div className="fila-cuenta-saldo">
+              <span className="fila-cuenta-rotulo">Saldo</span>
+              <span className="saldo">{formatearMonto(cuenta.saldo, cuenta.simboloMoneda)}</span>
+            </div>
+
+            <button onClick={() => alVerEstados(cuenta)}>Ver estados de cuenta</button>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }
 

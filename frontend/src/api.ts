@@ -62,3 +62,34 @@ export async function logout(): Promise<void> {
 export function usuarioActual(): Promise<Usuario> {
   return pedir<Usuario>("/api/auth/yo");
 }
+
+export type Cuenta = {
+  numeroCuenta: string;
+  tipoCuenta: string;
+  moneda: string;
+  simboloMoneda: string;
+  saldo: number;
+  fechaCreacion: string;
+  nombreDueno: string;
+};
+
+export type EstadoCuenta = {
+  id: number;
+  fechaEmision: string;
+  saldoInicial: number;
+  saldoFinal: number;
+  saldoMinimo: number;
+  interesesAcumulados: number;
+  cantRetiros: number;
+  cantDepositos: number;
+  cantSinpeEntrantes: number;
+  cantSinpeSalientes: number;
+};
+
+export function listarCuentas(): Promise<Cuenta[]> {
+  return pedir<Cuenta[]>("/api/cuentas");
+}
+
+export function consultarEstadosCuenta(numeroCuenta: string): Promise<EstadoCuenta[]> {
+  return pedir<EstadoCuenta[]>(`/api/cuentas/${encodeURIComponent(numeroCuenta)}/estados`);
+}

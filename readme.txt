@@ -37,7 +37,7 @@ Sitio del cliente en React. Actualmente contiene las pantallas `Login` e `Inicio
 
 ### `sql/`
 
-Los scripts están separados: `00` crea la base, `01` crea las 12 tablas y cada archivo `02`–`07` crea un SP. En una instalación nueva se ejecutan una sola vez y en orden. La carga de datos XML se hace al final con `backend/cargar_xml.py`, después de crear el SP `sp_CargarDatosDesdeXML`.
+Los scripts están separados: `00` crea la base, `01` crea las 12 tablas y cada archivo `02`–`09` crea un SP. En una instalación nueva se ejecutan una sola vez y en orden. La carga de datos XML se hace al final con `backend/cargar_xml.py`, después de crear el SP `sp_CargarDatosDesdeXML`.
 
 ### `docs/`
 
@@ -64,7 +64,7 @@ Documentación que pide la tarea, no código.
 
 ## Cómo levantar el proyecto
 
-1. Crear la base, tablas y SP ejecutando los archivos `sql/00`–`sql/07` en SSMS (detalle abajo).
+1. Crear la base, tablas y SP ejecutando los archivos `sql/00`–`sql/09` en SSMS (detalle abajo).
 2. Configurar una conexión válida desde el equipo que ejecutará el cargador; copiar `backend/.env.example` como `backend/.env` y poner los datos de conexión. No subir `.env` a GitHub.
 3. Instalar en ese equipo Python, Microsoft ODBC Driver 18 for SQL Server y las dependencias del proyecto (`pip install -r requirements.txt`).
 4. Ejecutar la carga de XML desde la carpeta `backend` (`python cargar_xml.py`). El cargador encuentra por defecto los XML de `Archivos_XML`; no los modifica.
@@ -78,7 +78,7 @@ Documentación que pide la tarea, no código.
 - [x] XML de catálogos y no catálogos recibido y analizado
 - [x] SPs de autenticación, beneficiarios, consulta de estados y carga XML
 - [x] Parte 1: login y logout (backend + frontend, registrados en bitácora)
-- [ ] Parte 2: consulta de los últimos 8 estados de cuenta
+- [x] Parte 2: dashboard con las cuentas del usuario y consulta de los últimos 8 estados de cuenta
 - [ ] Parte 3: ruta/pantalla de listado de beneficiarios y alerta de porcentajes
 - [ ] Parte 4: agregar, editar y eliminar beneficiarios
 - [ ] Parte 5: pulido final, manejo de errores y documentación
@@ -90,6 +90,8 @@ Documentación que pide la tarea, no código.
 - `sql/04_sp_CargarDatosDesdeXML.sql`: recibe ambos XML y carga catálogos y entidades.
 - `sql/05_sp_Login.sql` y `sql/06_sp_Logout.sql`: registran inicio y cierre de sesión.
 - `sql/07_sp_ListarBeneficiarios.sql`: devuelve beneficiarios activos para la pantalla de edición.
+- `sql/08_sp_ListarCuentasUsuario.sql`: devuelve las cuentas que puede ver el usuario (todas si es administrador) para el dashboard.
+- `sql/09_sp_ListarCatalogosBeneficiario.sql`: devuelve parentescos y tipos de documento para el formulario de beneficiarios.
 
 ### Instalación SQL y carga de XML desde cero
 
@@ -103,6 +105,8 @@ Documentación que pide la tarea, no código.
    6. `sql/05_sp_Login.sql`.
    7. `sql/06_sp_Logout.sql`.
    8. `sql/07_sp_ListarBeneficiarios.sql`.
+   9. `sql/08_sp_ListarCuentasUsuario.sql`.
+   10. `sql/09_sp_ListarCatalogosBeneficiario.sql`.
 3. Si `CuentaAhorrosDB` ya tenía tablas o falló la creación a mitad, no volver a lanzar el bloque sobre esas tablas. Para una instalación desde cero se necesita una base vacía; guardar cualquier dato que se quiera conservar antes de eliminar/recrear la base.
 4. Copiar `backend/.env.example` como `backend/.env` y ajustar `DB_SERVER` a la instancia local. Con autenticación de Windows no hace falta usuario ni contraseña (ver la nota de conexión local).
 5. Abrir PowerShell en `backend`. Crear y activar un entorno virtual si hace falta, instalar dependencias y ejecutar:
