@@ -1,7 +1,6 @@
--- Recibe el estado completo de beneficiarios como XML. Los datos de antes y
--- después se guardan como JSON en BitacoraEvento, según lo pedido en el PDF.
--- Un elemento omitido se desactiva lógicamente; la lista final debe seguir
--- sumando 100, por lo que una lista vacía no es válida.
+-- Procedimiento sp_GuardarBeneficiarios.
+USE [CuentaAhorrosDB];
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_GuardarBeneficiarios
     @inNumeroCuenta       VARCHAR(20),
     @inIdUsuario          INT,
@@ -265,3 +264,4 @@ BEGIN
     END CATCH;
 END;
 GO
+

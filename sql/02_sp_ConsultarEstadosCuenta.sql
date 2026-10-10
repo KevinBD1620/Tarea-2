@@ -1,6 +1,6 @@
--- Devuelve los últimos 8 estados de cuenta y registra la consulta.
--- El usuario administrador puede consultar cualquier cuenta; los clientes
--- requieren una fila en UsuarioPuedeVer.
+-- Procedimiento sp_ConsultarEstadosCuenta.
+USE [CuentaAhorrosDB];
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_ConsultarEstadosCuenta
     @inNumeroCuenta VARCHAR(20),
     @inIdUsuario    INT,
@@ -74,3 +74,4 @@ BEGIN
     END CATCH;
 END;
 GO
+

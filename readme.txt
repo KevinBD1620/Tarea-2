@@ -13,7 +13,7 @@ tp2-cuenta-ahorros/
 ├── frontend/         -> Sitio web del cliente (React)
 ├── sql/              -> Scripts de la base de datos
 ├── Archivos_XML/     -> Datos de prueba recibidos (catálogos y entidades)
-├── docs/             -> Bitácora y análisis de resultados (por crear)
+├── docs/             -> Bitácora y análisis de resultados (pendiente de crear)
 ├── .gitignore
 └── README.md         -> este archivo
 ```
@@ -23,30 +23,21 @@ tp2-cuenta-ahorros/
 Código en Python (FastAPI) que recibe las peticiones del sitio y las traduce en llamadas a procedimientos almacenados. **Nada de SQL escrito a mano acá** — todo el código referido a base de datos debe ser un SP, según la regla del curso.
 
 - `app/main.py` → arranca la aplicación y configura CORS.
-- `app/db/` → lógica de conexión (`pyodbc.connect(...)`), leída desde variables de entorno.
-- `app/routers/` → rutas separadas por entidad (ej. `beneficiarios.py`, `estados_cuenta.py`, `auth.py`).
+- `app/db.py` → lógica de conexión (`pyodbc.connect(...)`), leída desde variables de entorno.
+- `app/routers/auth.py` → rutas de autenticación implementadas actualmente.
 - `.env.example` → plantilla de las variables de conexión. Cada quien copia esto a un `.env` real con sus propias credenciales — el `.env` real **nunca se sube a GitHub** (ya está en `.gitignore`).
 - `requirements.txt` → dependencias (`pip freeze > requirements.txt`).
 
 ### `frontend/`
 
-Sitio del cliente en React: login, edición de beneficiarios y consulta de estados de cuenta.
+Sitio del cliente en React. Actualmente contiene las pantallas `Login` e `Inicio`; las pantallas de beneficiarios y estados de cuenta todavía están pendientes.
 
-- `src/pages/` → las pantallas: `Login`, `Beneficiarios`, `EstadosCuenta`.
-- `src/components/` → piezas reutilizables (tabla de estados de cuenta, formulario de beneficiario, alerta de porcentaje).
+- `src/pages/` → pantallas existentes: `Login.tsx` e `Inicio.tsx`.
+- `src/api.ts` → comunicación con el backend.
 
 ### `sql/`
 
-Scripts existentes en la carpeta `sql/` (los nombres indicados aquí son los nombres actuales):
-
-- `01Catalogos.sql` — catálogos y configuración de tipos de cuenta.
-- `02persona cuenta.sql` — Persona y Cuenta.
-- `03_beneficiario.sql` — Beneficiario con baja lógica.
-- `04_estado_cuenta.sql` — encabezados de EstadoCuenta.
-- `05_usuario_seguridad.sql` — Usuario, UsuarioPuedeVer y BitacoraEvento.
-- `06sp_consultar_estados_cuenta.sql` — SP de consulta de los últimos ocho estados.
-- `07_sp_guardar_beneficiarios.sql` — guardado transaccional de la lista activa de beneficiarios.
-- `08_migracion_para_tp2.sql` — migraciones para una base que ya tenga tablas creadas.
+Los scripts están separados: `00` crea la base, `01` crea las 12 tablas y cada archivo `02`–`07` crea un SP. En una instalación nueva se ejecutan una sola vez y en orden. La carga de datos XML se hace al final con `backend/cargar_xml.py`, después de crear el SP `sp_CargarDatosDesdeXML`.
 
 ### `docs/`
 
@@ -73,46 +64,79 @@ Documentación que pide la tarea, no código.
 
 ## Cómo levantar el proyecto
 
-1. Cada quien copia `backend/.env.example` a `backend/.env` con sus propias credenciales de Azure SQL.
-2. Backend: crear entorno virtual, `pip install -r requirements.txt`, `uvicorn app.main:app --reload`.
-3. Frontend: `npm install`, `npm run dev`.
-4. Ambos apuntan a la misma base compartida en Azure — no hace falta desplegar nada en la nube para desarrollar.
+1. Crear la base, tablas y SP ejecutando los archivos `sql/00`–`sql/07` en SSMS (detalle abajo).
+2. Configurar una conexión válida desde el equipo que ejecutará el cargador; copiar `backend/.env.example` como `backend/.env` y poner los datos de conexión. No subir `.env` a GitHub.
+3. Instalar en ese equipo Python, Microsoft ODBC Driver 18 for SQL Server y las dependencias del proyecto (`pip install -r requirements.txt`).
+4. Ejecutar la carga de XML desde la carpeta `backend` (`python cargar_xml.py`). El cargador encuentra por defecto los XML de `Archivos_XML`; no los modifica.
+5. Para levantar la aplicación después de la carga: backend con `uvicorn app.main:app --reload`; frontend con `npm install` y `npm run dev`.
 
-**Nota sobre Azure SQL:** la base tiene auto-pause (free tier). La primera conexión después de un rato sin uso puede tardar o dar timeout — reintentar a los pocos segundos resuelve.
+**Importante sobre la conexión local:** `backend/app/db.py` actualmente fuerza `Server=tcp:<DB_SERVER>,1433`, cifrado obligatorio y validación del certificado. Esa cadena está orientada a Azure y no conecta automáticamente con una instancia local nombrada como `localhost\\SQLEXPRESS`. Para cargar desde SQL local, el compañero que configure la base también debe confirmar que el servidor permite TCP y que la cadena del backend admite su instancia/certificado, o usar una instancia local accesible por TCP en el puerto 1433 con un certificado confiable. Solo cambiar `.env` no resuelve una instancia local nombrada si no cumple esas condiciones. La carga no funcionará hasta que `get_connection()` pueda conectarse. El usuario SQL del backend es distinto de los usuarios de aplicación de los XML.
 
 ## Estado actual
 
-- [x] Tablas creadas (12 tablas, scripts `sql/01` a `05`)
+- [x] Esquema de la base integrado en `sql/01_crear_tablas.sql` para recreación local
 - [x] XML de catálogos y no catálogos recibido y analizado
 - [x] SPs de autenticación, beneficiarios, consulta de estados y carga XML
 - [x] Parte 1: login y logout (backend + frontend, registrados en bitácora)
 - [ ] Parte 2: consulta de los últimos 8 estados de cuenta
-- [ ] Parte 3: listado de beneficiarios y alerta de porcentajes
+- [ ] Parte 3: ruta/pantalla de listado de beneficiarios y alerta de porcentajes
 - [ ] Parte 4: agregar, editar y eliminar beneficiarios
 - [ ] Parte 5: pulido final, manejo de errores y documentación
 
-### Procedimientos almacenados disponibles
+### Procedimientos almacenados y sus archivos
 
-- `sql/06sp_consultar_estados_cuenta.sql`: consulta los últimos ocho estados
-  para un usuario autorizado (o administrador), devuelve los campos del listado
-  y registra la consulta en `BitacoraEvento`. Acepta IP opcional.
-- `sql/07_sp_guardar_beneficiarios.sql`: guarda la lista activa completa de una
-  cuenta mediante el parámetro XML `@inBeneficiariosXml`. Valida acceso, máximo
-  tres filas, campos, porcentajes y catálogos; actualiza personas, desactiva
-  lógicamente las filas omitidas y registra JSON anterior/posterior en la
-  bitácora. Envía la lista completa en una llamada y los porcentajes deben sumar
-  100. El XML es la entrada del SP; el JSON se usa únicamente para la auditoría.
-- `sql/08_migracion_para_tp2.sql`: agrega las columnas requeridas a una base
-  existente o nueva con `ALTER TABLE`, respetando los scripts iniciales.
-- `sql/09_sp_cargar_datos_xml.sql`: carga catálogos y entidades usando ambos XML.
-- `sql/10_sp_login_logout.sql`: autentica usuarios y registra login/logout.
-- `backend/cargar_xml.py`: lee los archivos XML y los envía como parámetros al SP.
+- `sql/02_sp_ConsultarEstadosCuenta.sql`: consulta los últimos ocho estados autorizados y registra la consulta.
+- `sql/03_sp_GuardarBeneficiarios.sql`: valida y guarda beneficiarios; aplica baja lógica y registra datos antes/después como JSON.
+- `sql/04_sp_CargarDatosDesdeXML.sql`: recibe ambos XML y carga catálogos y entidades.
+- `sql/05_sp_Login.sql` y `sql/06_sp_Logout.sql`: registran inicio y cierre de sesión.
+- `sql/07_sp_ListarBeneficiarios.sql`: devuelve beneficiarios activos para la pantalla de edición.
 
-En una base nueva, ejecutar 01–05 en orden. En una base ya creada, no volver a
-ejecutar esos scripts. En ambos casos ejecutar 08, 06, 07, 09 y 10 (en ese
-orden), luego desde `backend/` ejecutar `python cargar_xml.py`. El cargador
-envía los dos XML locales al procedimiento, por lo que funciona con Azure SQL
-sin que el servidor tenga acceso a las rutas locales del equipo.
+### Instalación SQL y carga de XML desde cero
+
+1. Abrir SSMS y conectarse a la instancia SQL Server del equipo que alojará la base. En el Explorador de objetos, abrir una **Nueva consulta**.
+2. Abrir y ejecutar, uno por uno y en este orden, estos archivos. Esperar a que cada uno termine sin errores antes de ejecutar el siguiente:
+   1. `sql/00_crear_base.sql` — crea `CuentaAhorrosDB` si no existe.
+   2. `sql/01_crear_tablas.sql` — crea las 12 tablas; detiene la ejecución si la base ya contiene tablas.
+   3. `sql/02_sp_ConsultarEstadosCuenta.sql`.
+   4. `sql/03_sp_GuardarBeneficiarios.sql`.
+   5. `sql/04_sp_CargarDatosDesdeXML.sql`.
+   6. `sql/05_sp_Login.sql`.
+   7. `sql/06_sp_Logout.sql`.
+   8. `sql/07_sp_ListarBeneficiarios.sql`.
+3. Si `CuentaAhorrosDB` ya tenía tablas o falló la creación a mitad, no volver a lanzar el bloque sobre esas tablas. Para una instalación desde cero se necesita una base vacía; guardar cualquier dato que se quiera conservar antes de eliminar/recrear la base.
+4. Configurar `backend/.env` con el servidor, nombre de base `CuentaAhorrosDB`, usuario y contraseña que tengan permiso de ejecutar el SP. `DB_SERVER` debe corresponder a la forma de conexión que soporta `backend/app/db.py` (ver la nota de conexión local).
+5. Abrir PowerShell en `backend`. Crear y activar un entorno virtual si hace falta, instalar dependencias y ejecutar:
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   python .\cargar_xml.py
+   ```
+
+   Si `python` no está en `PATH`, usar el lanzador `py -3` si está instalado. Si tampoco está disponible, usar la ruta completa del intérprete para crear el entorno y después:
+
+   ```powershell
+   & ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
+   & ".\.venv\Scripts\python.exe" .\cargar_xml.py
+   ```
+
+6. El resultado esperado es `Carga XML completada.`. Para confirmar la carga en SSMS, seleccionar `CuentaAhorrosDB` y ejecutar:
+
+   ```sql
+   SELECT 'TipoDocuIdentidad' AS Tabla, COUNT(*) AS Filas FROM dbo.TipoDocuIdentidad
+   UNION ALL SELECT 'TipoMoneda', COUNT(*) FROM dbo.TipoMoneda
+   UNION ALL SELECT 'Parentezco', COUNT(*) FROM dbo.Parentezco
+   UNION ALL SELECT 'TipoOperacion', COUNT(*) FROM dbo.TipoOperacion
+   UNION ALL SELECT 'TipoCuentaAhorro', COUNT(*) FROM dbo.TipoCuentaAhorro
+   UNION ALL SELECT 'Persona', COUNT(*) FROM dbo.Persona
+   UNION ALL SELECT 'Cuenta', COUNT(*) FROM dbo.Cuenta
+   UNION ALL SELECT 'Beneficiario', COUNT(*) FROM dbo.Beneficiario
+   UNION ALL SELECT 'EstadoCuenta', COUNT(*) FROM dbo.EstadoCuenta
+   UNION ALL SELECT 'Usuario', COUNT(*) FROM dbo.Usuario;
+   ```
+
+`cargar_xml.py` envía `Archivos_XML/catalogos.xml` y `Archivos_XML/no_catalogos.xml` al SP en una sola llamada. Lee y adapta el texto XML en memoria para enviarlo a SQL Server; los archivos originales no se alteran. Para otro directorio se pueden especificar `--catalogos` y `--no-catalogos`.
 
 El XML `CargoAnual` se conserva sin conversión. Como el archivo no proporciona
 un valor separado para `CargoServicioMensual`, ese campo queda como NULL. Los

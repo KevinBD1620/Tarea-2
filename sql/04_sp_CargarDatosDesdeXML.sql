@@ -1,7 +1,6 @@
--- Carga datos de prueba recibidos desde los dos XML del proyecto.
--- La aplicación/cliente envía el contenido XML como parámetros; SQL Server
--- (incluido Azure SQL) no intenta leer rutas locales del equipo.
--- El procedimiento es repetible: usa las llaves alternas para no duplicar filas.
+-- Procedimiento sp_CargarDatosDesdeXML.
+USE [CuentaAhorrosDB];
+GO
 CREATE OR ALTER PROCEDURE dbo.sp_CargarDatosDesdeXML
     @inCatalogosXml   XML,
     @inNoCatalogosXml XML
@@ -32,7 +31,7 @@ BEGIN
                           WHERE t.Id=N.value('(@Id)[1]', 'INT'));
 
         INSERT dbo.Parentezco (Id, Nombre)
-        SELECT N.value('(@Id)[1]', 'INT'), N.value('(@Nombre)[1]', 'VARCHAR(20)')
+        SELECT N.value('(@Id)[1]', 'INT'), N.value('(@Nombre)[1]', 'VARCHAR(32)')
         FROM @inCatalogosXml.nodes('/Catalogos/Parentezcos/Parentezco') AS X(N)
         WHERE NOT EXISTS (SELECT 1 FROM dbo.Parentezco p
                           WHERE p.Id=N.value('(@Id)[1]', 'INT'));
@@ -176,3 +175,4 @@ BEGIN
     END CATCH;
 END;
 GO
+
