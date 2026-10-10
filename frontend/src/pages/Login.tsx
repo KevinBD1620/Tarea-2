@@ -30,6 +30,7 @@ function Login({ alIngresar }: Props) {
     }
   }
 
+  //Diseño de la pagina
   return (
     <div className="pantalla">
       <form className="tarjeta" onSubmit={enviar}>

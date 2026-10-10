@@ -19,7 +19,9 @@ def crear_sesion(usuario: dict) -> str:
     _sesiones[token] = usuario
     return token
 
-
+"""
+Elimina el token y la sesion.
+"""
 def cerrar_sesion(token: str) -> None:
     _sesiones.pop(token, None)
 

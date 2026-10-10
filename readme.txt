@@ -70,7 +70,7 @@ Documentación que pide la tarea, no código.
 4. Ejecutar la carga de XML desde la carpeta `backend` (`python cargar_xml.py`). El cargador encuentra por defecto los XML de `Archivos_XML`; no los modifica.
 5. Para levantar la aplicación después de la carga: backend con `uvicorn app.main:app --reload`; frontend con `npm install` y `npm run dev`.
 
-**Importante sobre la conexión local:** `backend/app/db.py` actualmente fuerza `Server=tcp:<DB_SERVER>,1433`, cifrado obligatorio y validación del certificado. Esa cadena está orientada a Azure y no conecta automáticamente con una instancia local nombrada como `localhost\\SQLEXPRESS`. Para cargar desde SQL local, el compañero que configure la base también debe confirmar que el servidor permite TCP y que la cadena del backend admite su instancia/certificado, o usar una instancia local accesible por TCP en el puerto 1433 con un certificado confiable. Solo cambiar `.env` no resuelve una instancia local nombrada si no cumple esas condiciones. La carga no funcionará hasta que `get_connection()` pueda conectarse. El usuario SQL del backend es distinto de los usuarios de aplicación de los XML.
+**Conexión local:** `backend/app/db.py` se conecta a la instancia local indicada en `DB_SERVER`: `localhost` para la instancia por defecto o `localhost\SQLEXPRESS` para una instancia nombrada. Si `DB_USER` queda vacío se usa la autenticación de Windows (la misma con la que se entra a SSMS); si se llena, se usa usuario y contraseña de SQL Server. Se confía en el certificado autofirmado de la instancia local. Ver `backend/.env.example`. El usuario SQL del backend es distinto de los usuarios de aplicación de los XML.
 
 ## Estado actual
 
@@ -104,7 +104,7 @@ Documentación que pide la tarea, no código.
    7. `sql/06_sp_Logout.sql`.
    8. `sql/07_sp_ListarBeneficiarios.sql`.
 3. Si `CuentaAhorrosDB` ya tenía tablas o falló la creación a mitad, no volver a lanzar el bloque sobre esas tablas. Para una instalación desde cero se necesita una base vacía; guardar cualquier dato que se quiera conservar antes de eliminar/recrear la base.
-4. Configurar `backend/.env` con el servidor, nombre de base `CuentaAhorrosDB`, usuario y contraseña que tengan permiso de ejecutar el SP. `DB_SERVER` debe corresponder a la forma de conexión que soporta `backend/app/db.py` (ver la nota de conexión local).
+4. Copiar `backend/.env.example` como `backend/.env` y ajustar `DB_SERVER` a la instancia local. Con autenticación de Windows no hace falta usuario ni contraseña (ver la nota de conexión local).
 5. Abrir PowerShell en `backend`. Crear y activar un entorno virtual si hace falta, instalar dependencias y ejecutar:
 
    ```powershell
