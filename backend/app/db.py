@@ -39,9 +39,7 @@ class ErrorBaseDatos(Exception):
 
 def _limpiar_error(error: pyodbc.Error) -> ErrorBaseDatos:
     """
-    pyodbc devuelve algo como:
-    [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Mensaje del THROW. (50300) (SQLExecDirectW)
-    De ahí se saca solo el mensaje y el número de error.
+    Limpia el mansaje de error que nos devuelve la base de datos y deja los argumentos que nos interesan
     """
     texto = str(error.args[1]) if len(error.args) > 1 else str(error)
     coincidencia = re.search(r"\[SQL Server\](.*?)\s*\((\d+)\)", texto)
@@ -54,8 +52,6 @@ def _limpiar_error(error: pyodbc.Error) -> ErrorBaseDatos:
 
 """
 Ejecuta un procedimiento almacenado y devuelve la primera tabla de resultados
-como lista de diccionarios (vacía si el SP no devuelve nada).
-Toda llamada a la base pasa por aquí: el backend no escribe SQL propio.
 """
 def ejecutar_sp(nombre_sp: str, parametros: dict | None = None) -> list[dict]:
     parametros = parametros or {}

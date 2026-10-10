@@ -11,7 +11,9 @@ from fastapi import Header, HTTPException
 
 _sesiones: dict[str, dict] = {}
 
-
+"""
+Es la funcion que retorna un token 
+"""
 def crear_sesion(usuario: dict) -> str:
     token = secrets.token_urlsafe(32)
     _sesiones[token] = usuario

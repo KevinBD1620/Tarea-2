@@ -8,12 +8,13 @@ body,
 body {
   font-family: system-ui, sans-serif;
   color: #1a3344;
-  background-color: #cfefff; /* celeste claro */
+  background-image: url("/fondo.jpg");
+  background-color: #d8eec5; /* celeste claro */
 }
 
 h1 {
-  color: #1a4a66;
-  margin-top: 0;
+  color: #869d4b;
+  margin-top: 0;;
 }
 
 .pantalla {
@@ -27,10 +28,10 @@ h1 {
 
 .tarjeta {
   background: #ffffff;
-  border-radius: 10px;
+  box-shadow: #414345;
   padding: 32px;
   width: 100%;
-  max-width: 360px;
+  max-width: 600px;
   box-shadow: 0 4px 16px rgba(26, 74, 102, 0.15);
   display: flex;
   flex-direction: column;
@@ -44,7 +45,8 @@ h1 {
 
 .subtitulo {
   margin: 0 0 6px;
-  color: #4a6a80;
+  color: #414345;
+  font-size: 20px;
 }
 
 label {
@@ -53,17 +55,18 @@ label {
   gap: 4px;
   font-size: 0.9rem;
   font-weight: 600;
+  color: #869d4b;
 }
 
 input {
   padding: 8px 10px;
-  border: 1px solid #9cc4dc;
+  border: 1px solid #afdc9c;
   border-radius: 6px;
   font-size: 1rem;
 }
 
 input:focus {
-  outline: 2px solid #2a7fb0;
+  outline: 2px solid #3f5f1c;
   border-color: transparent;
 }
 
@@ -71,14 +74,14 @@ button {
   padding: 9px 16px;
   border: none;
   border-radius: 6px;
-  background: #1a4a66;
+  background: #869d4b;
   color: #ffffff;
   font-size: 1rem;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  background: #24607f;
+  background: #3f5f1c;
 }
 
 button:disabled {

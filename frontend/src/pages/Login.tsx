@@ -33,11 +33,11 @@ function Login({ alIngresar }: Props) {
   return (
     <div className="pantalla">
       <form className="tarjeta" onSubmit={enviar}>
-        <h1>Cuenta de Ahorros</h1>
-        <p className="subtitulo">Ingrese con su usuario y contraseña</p>
+        <h1><center>Cuenta de Ahorros</center></h1>
+        <p className="subtitulo"><center>Ingrese con su usuario y contraseña</center></p>
 
         <label>
-          Usuario
+          <center>Usuario</center>
           <input
             value={usuario}
             onChange={(e) => setUsuario(e.target.value)}
@@ -47,7 +47,7 @@ function Login({ alIngresar }: Props) {
         </label>
 
         <label>
-          Contraseña
+          <center>Contraseña</center>
           <input
             type="password"
             value={clave}

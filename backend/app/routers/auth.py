@@ -6,16 +6,24 @@ from app.sesiones import cerrar_sesion, crear_sesion, sesion_actual
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-
+"""
+Clase de los datos que se reciben al iniciar sesion
+"""
 class DatosLogin(BaseModel):
     usuario: str
     clave: str
 
-
+"""
+Funcion que devuelve la IP de donde se inicia sesion
+"""
 def _ip_cliente(request: Request) -> str | None:
     return request.client.host if request.client else None
 
-
+"""
+End point que ejecuta el SP de login
+Retorna un mensaje de error o bien un token (funcion importada de app.sesiones)
+Retorna el usuario.
+"""
 @router.post("/login")
 def login(datos: DatosLogin, request: Request):
     if not datos.usuario.strip() or not datos.clave:
@@ -44,7 +52,9 @@ def login(datos: DatosLogin, request: Request):
     token = crear_sesion(usuario)
     return {"token": token, "usuario": usuario}
 
-
+"""
+EndPoint que 
+"""
 @router.post("/logout")
 def logout(request: Request, sesion: tuple[str, dict] = Depends(sesion_actual)):
     token, usuario = sesion
