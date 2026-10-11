@@ -37,7 +37,9 @@ async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
     throw new ErrorSesion(cuerpo?.detail ?? "La sesión expiró.");
   }
   if (!respuesta.ok) {
-    throw new Error(cuerpo?.detail ?? "No se pudo completar la solicitud.");
+    // FastAPI devuelve un texto en "detail", salvo en errores de validación (una lista).
+    const detalle = typeof cuerpo?.detail === "string" ? cuerpo.detail : null;
+    throw new Error(detalle ?? "No se pudo completar la solicitud. Revise los datos.");
   }
   return cuerpo as T;
 }
@@ -111,4 +113,40 @@ export type Beneficiario = {
 
 export function listarBeneficiarios(numeroCuenta: string): Promise<Beneficiario[]> {
   return pedir<Beneficiario[]>(`/api/cuentas/${encodeURIComponent(numeroCuenta)}/beneficiarios`);
+}
+
+export type OpcionCatalogo = { id: number; nombre: string };
+
+export type CatalogosBeneficiario = {
+  parentescos: OpcionCatalogo[];
+  tiposDocumento: OpcionCatalogo[];
+};
+
+// Datos que se envían al guardar. Sin idBeneficiario es un beneficiario nuevo.
+export type BeneficiarioEdicion = {
+  idBeneficiario: number | null;
+  nombre: string;
+  idParentezco: number;
+  porcentaje: number;
+  fechaNacimiento: string;
+  idTipoDocumento: number;
+  valorDocumento: string;
+  email: string;
+  telefono1: string;
+  telefono2: string;
+};
+
+export function obtenerCatalogosBeneficiario(): Promise<CatalogosBeneficiario> {
+  return pedir<CatalogosBeneficiario>("/api/catalogos/beneficiario");
+}
+
+// Guarda la lista completa: los que no se envían quedan desactivados.
+export function guardarBeneficiarios(
+  numeroCuenta: string,
+  beneficiarios: BeneficiarioEdicion[],
+): Promise<Beneficiario[]> {
+  return pedir<Beneficiario[]>(`/api/cuentas/${encodeURIComponent(numeroCuenta)}/beneficiarios`, {
+    method: "PUT",
+    body: JSON.stringify({ beneficiarios }),
+  });
 }

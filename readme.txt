@@ -80,7 +80,7 @@ Documentación que pide la tarea, no código.
 - [x] Parte 1: login y logout (backend + frontend, registrados en bitácora)
 - [x] Parte 2: dashboard con las cuentas del usuario y consulta de los últimos 8 estados de cuenta
 - [x] Parte 3: botón y página de listado de beneficiarios activos de cada cuenta
-- [ ] Parte 4: agregar, editar y eliminar beneficiarios, con la alerta cuando los porcentajes no suman 100
+- [x] Parte 4: agregar, editar y eliminar beneficiarios, con la alerta cuando los porcentajes no suman 100
 - [ ] Parte 5: pulido final, manejo de errores y documentación
 
 ### Procedimientos almacenados y sus archivos
