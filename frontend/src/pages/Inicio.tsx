@@ -5,11 +5,12 @@ import { formatearFecha, formatearMonto } from "../formato";
 type Props = {
   usuario: Usuario;
   alVerEstados: (cuenta: Cuenta) => void;
+  alVerBeneficiarios: (cuenta: Cuenta) => void;
   alExpirarSesion: () => void;
 };
 
 // Dashboard: muestra las cuentas que el usuario puede ver.
-function Inicio({ usuario, alVerEstados, alExpirarSesion }: Props) {
+function Inicio({ usuario, alVerEstados, alVerBeneficiarios, alExpirarSesion }: Props) {
   const [cuentas, setCuentas] = useState<Cuenta[] | null>(null);
   const [error, setError] = useState("");
 
@@ -50,7 +51,10 @@ function Inicio({ usuario, alVerEstados, alExpirarSesion }: Props) {
               <span className="saldo">{formatearMonto(cuenta.saldo, cuenta.simboloMoneda)}</span>
             </div>
 
-            <button onClick={() => alVerEstados(cuenta)}>Ver estados de cuenta</button>
+            <div className="fila-cuenta-acciones">
+              <button onClick={() => alVerEstados(cuenta)}>Ver estados de cuenta</button>
+              <button onClick={() => alVerBeneficiarios(cuenta)}>Beneficiarios</button>
+            </div>
           </article>
         ))}
       </div>

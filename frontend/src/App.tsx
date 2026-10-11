@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { obtenerToken, usuarioActual, type Cuenta, type Usuario } from "./api";
 import Layout from "./components/Layout";
+import Beneficiarios from "./pages/Beneficiarios";
 import EstadosCuenta from "./pages/EstadosCuenta";
 import Inicio from "./pages/Inicio";
 import Login from "./pages/Login";
 
 // Página que se muestra dentro del sitio una vez iniciada la sesión.
-type Vista = { pagina: "inicio" } | { pagina: "estados"; cuenta: Cuenta };
+type Vista =
+  | { pagina: "inicio" }
+  | { pagina: "estados"; cuenta: Cuenta }
+  | { pagina: "beneficiarios"; cuenta: Cuenta };
 
 function App() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -45,6 +49,14 @@ function App() {
         <Inicio
           usuario={usuario}
           alVerEstados={(cuenta) => setVista({ pagina: "estados", cuenta })}
+          alVerBeneficiarios={(cuenta) => setVista({ pagina: "beneficiarios", cuenta })}
+          alExpirarSesion={cerrarSesion}
+        />
+      )}
+      {vista.pagina === "beneficiarios" && (
+        <Beneficiarios
+          cuenta={vista.cuenta}
+          alVolver={() => setVista({ pagina: "inicio" })}
           alExpirarSesion={cerrarSesion}
         />
       )}

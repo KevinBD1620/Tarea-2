@@ -6,8 +6,9 @@ from app.sesiones import sesion_actual
 router = APIRouter(prefix="/api/cuentas", tags=["cuentas"])
 
 # Códigos de THROW que significan "no tiene permiso" o "no existe".
-ERRORES_ACCESO = {50004}
-ERRORES_NO_ENCONTRADO = {50002}
+# 50004/50002: sp_ConsultarEstadosCuenta; 50203/50201: sp_ListarBeneficiarios.
+ERRORES_ACCESO = {50004, 50203}
+ERRORES_NO_ENCONTRADO = {50002, 50201}
 
 
 def _ip_cliente(request: Request) -> str | None:
@@ -77,6 +78,39 @@ def consultar_estados(
             "cantDepositos": fila["CantDepositos"],
             "cantSinpeEntrantes": fila["CantSinpeEntrantes"],
             "cantSinpeSalientes": fila["CantSinpeSalientes"],
+        }
+        for fila in filas
+    ]
+
+
+@router.get("/{numero_cuenta}/beneficiarios")
+def listar_beneficiarios(
+    numero_cuenta: str,
+    sesion: tuple[str, dict] = Depends(sesion_actual),
+):
+    _, usuario = sesion
+    try:
+        filas = ejecutar_sp(
+            "sp_ListarBeneficiarios",
+            {"inNumeroCuenta": numero_cuenta, "inIdUsuario": usuario["idUsuario"]},
+        )
+    except ErrorBaseDatos as error:
+        raise _error_http(error)
+
+    return [
+        {
+            "idBeneficiario": fila["IdBeneficiario"],
+            "nombre": fila["Nombre"],
+            "idParentezco": fila["IdParentezco"],
+            "parentesco": fila["Parentesco"],
+            "porcentaje": fila["Porcentaje"],
+            "fechaNacimiento": fila["FechaNacimiento"].isoformat(),
+            "idTipoDocumento": fila["IdTipoDocuIdentidad"],
+            "tipoDocumento": fila["TipoDocumento"],
+            "valorDocumento": fila["ValorDocumentoIdentidad"],
+            "email": fila["Email"],
+            "telefono1": fila["Telefono1"],
+            "telefono2": fila["Telefono2"],
         }
         for fila in filas
     ]

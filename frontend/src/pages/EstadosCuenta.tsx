@@ -32,7 +32,13 @@ function EstadosCuenta({ cuenta, alVolver, alExpirarSesion }: Props) {
 
       <h1>Estados de cuenta</h1>
       <p className="subtitulo">
-        Cuenta {cuenta.numeroCuenta} · {cuenta.tipoCuenta} · {cuenta.nombreDueno}
+        Cuenta {cuenta.numeroCuenta} 
+      </p>
+      <p className="subtitulo">
+        Mi rol: {cuenta.tipoCuenta}
+      </p>
+      <p className="subtitulo">
+        Dueño: {cuenta.nombreDueno}
       </p>
 
       {error && <p className="error">{error}</p>}

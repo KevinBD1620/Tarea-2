@@ -93,3 +93,22 @@ export function listarCuentas(): Promise<Cuenta[]> {
 export function consultarEstadosCuenta(numeroCuenta: string): Promise<EstadoCuenta[]> {
   return pedir<EstadoCuenta[]>(`/api/cuentas/${encodeURIComponent(numeroCuenta)}/estados`);
 }
+
+export type Beneficiario = {
+  idBeneficiario: number;
+  nombre: string;
+  idParentezco: number;
+  parentesco: string;
+  porcentaje: number;
+  fechaNacimiento: string;
+  idTipoDocumento: number;
+  tipoDocumento: string;
+  valorDocumento: string;
+  email: string;
+  telefono1: string;
+  telefono2: string;
+};
+
+export function listarBeneficiarios(numeroCuenta: string): Promise<Beneficiario[]> {
+  return pedir<Beneficiario[]>(`/api/cuentas/${encodeURIComponent(numeroCuenta)}/beneficiarios`);
+}
